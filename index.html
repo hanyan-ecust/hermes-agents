@@ -1,0 +1,3452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>政务材料审批系统</title>
+<style>
+:root {
+  --primary: #1B3A5F;
+  --primary-light: #2D6A8A;
+  --accent: #E8913A;
+  --bg: #F4F6F9;
+  --card: #FFFFFF;
+  --text: #1A1A2E;
+  --text-muted: #6B7280;
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --purple: #7C3AED;
+  --border: #E5E7EB;
+  --shadow: 0 2px 8px rgba(27,58,95,0.08);
+  --shadow-lg: 0 8px 24px rgba(27,58,95,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+}
+
+.login-box {
+  background: var(--card);
+  padding: 48px 40px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  width: 400px;
+  text-align: center;
+}
+
+.login-box h1 {
+  font-size: 24px;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.login-box p {
+  color: var(--text-muted);
+  margin-bottom: 32px;
+  font-size: 14px;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  margin-bottom: 16px;
+  transition: border-color 0.2s;
+}
+
+.login-box input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.login-box button {
+  width: 100%;
+  padding: 12px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.login-box button:hover { background: var(--primary-light); }
+
+.login-error {
+  color: var(--danger);
+  font-size: 13px;
+  margin-top: 12px;
+  min-height: 18px;
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 220px;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 24px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-logo span { font-size: 20px; }
+
+.sidebar-nav { flex: 1; padding: 16px 0; }
+
+.nav-item {
+  padding: 12px 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  transition: background 0.2s;
+  border-left: 3px solid transparent;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.1); }
+.nav-item.active {
+  background: rgba(255,255,255,0.15);
+  border-left-color: var(--accent);
+}
+
+.nav-item .icon { font-size: 18px; }
+
+.sidebar-user {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 13px;
+}
+
+.sidebar-user .name { font-weight: 500; margin-bottom: 4px; }
+.sidebar-user .role { color: rgba(255,255,255,0.6); font-size: 12px; }
+
+.logout-btn {
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.logout-btn:hover { background: rgba(255,255,255,0.2); }
+
+.main-content {
+  margin-left: 220px;
+  flex: 1;
+  padding: 24px;
+  min-height: 100vh;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--card);
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.stat-icon.blue { background: #EBF5FF; color: #2563EB; }
+.stat-icon.green { background: #ECFDF5; color: #059669; }
+.stat-icon.orange { background: #FFF7ED; color: #D97706; }
+.stat-icon.gray { background: #F9FAFB; color: #6B7280; }
+
+.stat-info .num {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+
+.stat-info .label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  background: var(--card);
+}
+
+.search-bar input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.search-bar select {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.search-bar select:focus { outline: none; border-color: var(--primary); }
+
+.btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+}
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-light); }
+
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { opacity: 0.9; }
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { opacity: 0.9; }
+
+.btn-warning { background: var(--warning); color: #fff; }
+.btn-warning:hover { opacity: 0.9; }
+
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { opacity: 0.9; }
+
+.btn-sm { padding: 6px 12px; font-size: 13px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.order-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: box-shadow 0.2s;
+}
+
+.order-card:hover { box-shadow: var(--shadow-lg); }
+
+.order-info { flex: 1; }
+
+.order-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.order-meta {
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.order-actions { display: flex; gap: 8px; align-items: center; }
+
+.order-checkbox {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-right: 4px;
+}
+
+.order-checkbox input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.order-batch-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+}
+
+.order-batch-bar.hidden { display: none; }
+
+.batch-select-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.batch-select-all input { width: 16px; height: 16px; cursor: pointer; }
+
+#order-selected-count {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-right: auto;
+}
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-draft { background: #F3F4F6; color: #6B7280; }
+.status-processing { background: #DBEAFE; color: #2563EB; }
+.status-completed { background: #D1FAE5; color: #059669; }
+.status-rejected { background: #FEE2E2; color: #DC2626; }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.pagination button {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.pagination button:hover { border-color: var(--primary); color: var(--primary); }
+.pagination button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.back-btn:hover { text-decoration: underline; }
+
+.detail-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.detail-meta {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.detail-actions { display: flex; gap: 8px; }
+
+.material-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.material-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+
+.material-card:hover { box-shadow: var(--shadow-lg); }
+
+.material-img-wrap {
+  position: relative;
+  height: 200px;
+  background: #f0f0f0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.material-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.img-zoom-hint {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.material-body { padding: 16px; }
+
+.material-name {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.material-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.result-tag {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.result-pass { background: #D1FAE5; color: #059669; }
+.result-fail { background: #FEE2E2; color: #DC2626; }
+.result-doubt { background: #EDE9FE; color: #7C3AED; }
+.result-pending { background: #F3F4F6; color: #6B7280; }
+
+.confidence {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.analysis-summary {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.6;
+  background: #F9FAFB;
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.material-card.doubt {
+  border: 2px solid var(--purple);
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1);
+}
+
+.doubt-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--purple);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 1;
+}
+
+.review-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.review-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.review-btn {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.review-note {
+  margin-top: 12px;
+}
+
+.review-note textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  resize: vertical;
+  min-height: 60px;
+  font-family: inherit;
+}
+
+.doubt-point {
+  background: #F3F0FF;
+  border-left: 3px solid var(--purple);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 0 6px 6px 0;
+}
+
+.doubt-point-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--purple);
+  margin-bottom: 4px;
+}
+
+.doubt-point-content {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.highlight-step {
+  background: #F3F0FF;
+  border-radius: 8px;
+  animation: pulse-doubt 2s infinite;
+}
+
+@keyframes pulse-doubt {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(124, 58, 237, 0); }
+}
+
+.quick-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.quick-nav-item {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid var(--border);
+}
+
+.quick-nav-item:hover {
+  border-color: var(--primary);
+  background: rgba(27, 58, 95, 0.05);
+}
+
+.quick-nav-item.doubt {
+  border-color: var(--purple);
+  background: rgba(124, 58, 237, 0.1);
+  color: var(--purple);
+  font-weight: 600;
+}
+
+.quick-nav-item.pass {
+  border-color: var(--success);
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--success);
+}
+
+.quick-nav-item.fail {
+  border-color: var(--danger);
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--danger);
+}
+
+.process-toggle {
+  font-size: 13px;
+  color: var(--primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  user-select: none;
+}
+
+.process-toggle:hover { text-decoration: underline; }
+
+.process-list {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.process-item {
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.process-item:last-child { border-bottom: none; }
+
+.process-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #F9FAFB;
+  cursor: pointer;
+  font-size: 13px;
+  user-select: none;
+}
+
+.process-item-header:hover { background: #F0F4F8; }
+
+.process-step-num {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.process-status-icon { font-size: 16px; }
+
+.process-item-body {
+  padding: 12px 14px;
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.process-item-body.open { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.process-block {
+  margin-bottom: 12px;
+}
+
+.process-block:last-child { margin-bottom: 0; }
+
+.process-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.process-content {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.7;
+  background: #fff;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.process-streaming {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(27,58,95,0.1);
+}
+
+.process-streaming .process-content {
+  border-color: rgba(27,58,95,0.2);
+}
+
+.result-summary {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-top: 16px;
+}
+
+.result-summary-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--primary);
+}
+
+.result-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.result-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #F9FAFB;
+}
+
+.result-item-icon { font-size: 20px; }
+
+.result-item-info .result-material-name {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.result-item-info .result-status {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  width: 600px;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-lg { width: 800px; }
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title { font-size: 17px; font-weight: 600; color: var(--primary); }
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.modal-close:hover { background: #F3F4F6; }
+
+.modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.form-group { margin-bottom: 16px; }
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.form-label .required { color: var(--danger); margin-left: 2px; }
+
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+textarea.form-input {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.form-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.material-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.material-upload-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  background: #FAFAFA;
+}
+
+.material-upload-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.material-upload-header .form-input {
+  width: 200px;
+}
+
+.material-images-grid {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.img-thumb-wrap {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.img-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.img-uploading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary, #f3f4f6);
+}
+
+.img-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--border, #e5e7eb);
+  border-top-color: var(--accent, #6366f1);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.img-thumb-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  background: rgba(220,38,38,0.85);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.img-add-btn {
+  width: 80px;
+  height: 80px;
+  border: 2px dashed var(--border);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 24px;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+
+.img-add-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+.img-add-btn span { font-size: 11px; margin-top: 2px; }
+
+.material-upload-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.image-viewer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+}
+
+.image-viewer-img {
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+}
+
+.image-viewer-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  background: rgba(255,255,255,0.15);
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.image-viewer-nav:hover { background: rgba(255,255,255,0.3); }
+.image-viewer-prev { left: 20px; }
+.image-viewer-next { right: 20px; }
+
+.image-viewer-close {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.15);
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rule-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.rule-info { flex: 1; }
+
+.rule-name {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.rule-content {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.rule-type {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #EBF5FF;
+  color: #2563EB;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.rule-actions { display: flex; gap: 8px; align-items: center; }
+
+.rule-enabled {
+  width: 40px;
+  height: 22px;
+  background: #D1D5DB;
+  border-radius: 11px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.rule-enabled.active { background: var(--success); }
+
+.rule-enabled::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+  transition: left 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.rule-enabled.active::after { left: 20px; }
+
+.user-table {
+  width: 100%;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.user-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.user-table th {
+  background: #F9FAFB;
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.user-table td {
+  padding: 14px 16px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.user-table tr:last-child td { border-bottom: none; }
+
+.user-table tr:hover td { background: #F9FAFB; }
+
+.role-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.role-super_admin { background: #FEE2E2; color: #DC2626; }
+.role-admin { background: #FEF3C7; color: #D97706; }
+.role-rule_admin { background: #EDE9FE; color: #7C3AED; }
+.role-operator { background: #D1FAE5; color: #059669; }
+.role-viewer { background: #F3F4F6; color: #6B7280; }
+
+.approval-status-bar {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.approval-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.approval-status-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.approval-status-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.timeline-wrap {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.timeline-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--primary);
+}
+
+.timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 16px;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -24px;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--border);
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 2px var(--border);
+}
+
+.timeline-dot.active {
+  background: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+  animation: pulse 1.5s infinite;
+}
+
+.timeline-dot.done {
+  background: var(--success);
+  box-shadow: 0 0 0 2px var(--success);
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--primary); }
+  50% { box-shadow: 0 0 0 4px rgba(27,58,95,0.3); }
+}
+
+.timeline-content {
+  background: #F9FAFB;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.timeline-step-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.timeline-step-time {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state p { font-size: 15px; margin-bottom: 20px; }
+
+.hidden { display: none !important; }
+
+/* 新的优化布局样式 */
+.detail-layout {
+  display: flex;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.detail-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail-right {
+  width: 380px;
+  flex-shrink: 0;
+}
+
+/* 结论先行卡片 */
+.conclusion-card {
+  background: linear-gradient(135deg, var(--card) 0%, #F9FAFB 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.conclusion-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.conclusion-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+
+.conclusion-icon.pass { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+.conclusion-icon.fail { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); }
+.conclusion-icon.doubt { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); }
+
+.conclusion-main {
+  flex: 1;
+}
+
+.conclusion-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.conclusion-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.conclusion-stats {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.conclusion-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.stat-value.pass { color: var(--success); }
+.stat-value.fail { color: var(--danger); }
+.stat-value.doubt { color: var(--warning); }
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* 材料快速导航侧边栏 */
+.material-sidebar {
+  position: sticky;
+  top: 20px;
+}
+
+.sidebar-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.sidebar-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+.sidebar-material-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-material-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.sidebar-material-item:hover {
+  background: #F9FAFB;
+  border-color: var(--border);
+}
+
+.sidebar-material-item.active {
+  background: #EFF6FF;
+  border-color: var(--primary);
+}
+
+.sidebar-material-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.sidebar-material-icon.pass { background: #D1FAE5; color: #059669; }
+.sidebar-material-icon.fail { background: #FEE2E2; color: #DC2626; }
+.sidebar-material-icon.doubt { background: #FEF3C7; color: #D97706; }
+.sidebar-material-icon.pending { background: #F3F4F6; color: #6B7280; }
+
+.sidebar-material-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 材料详情卡片优化 */
+.material-detail-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.material-detail-card.doubt {
+  border-color: var(--warning);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1), var(--shadow);
+}
+
+.material-detail-header {
+  display: flex;
+  align-items: flex-start;
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, #F9FAFB 0%, #FFF 100%);
+}
+
+.material-preview-wrap {
+  width: 200px;
+  height: 150px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #F3F4F6;
+  flex-shrink: 0;
+  cursor: pointer;
+  position: relative;
+}
+
+.material-preview-wrap:hover {
+  opacity: 0.9;
+}
+
+.material-preview-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.material-preview-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.material-detail-info {
+  flex: 1;
+  margin-left: 20px;
+  min-width: 0;
+}
+
+.material-detail-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.material-detail-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.material-detail-tag {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.material-detail-tag.pass { background: #D1FAE5; color: #059669; }
+.material-detail-tag.fail { background: #FEE2E2; color: #DC2626; }
+.material-detail-tag.doubt { background: #FEF3C7; color: #D97706; }
+.material-detail-tag.pending { background: #F3F4F6; color: #6B7280; }
+
+.material-detail-confidence {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.material-detail-summary {
+  background: #F9FAFB;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.material-detail-body {
+  padding: 20px;
+}
+
+.process-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.process-section-title::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  background: var(--primary);
+  border-radius: 2px;
+}
+
+.optimized-process-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.optimized-process-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+
+.optimized-process-item:hover {
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.08);
+}
+
+.optimized-process-item.highlight-step {
+  border-color: var(--warning);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+.optimized-process-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #F9FAFB;
+  cursor: pointer;
+  user-select: none;
+}
+
+.optimized-process-header:hover {
+  background: #F0F4F8;
+}
+
+.process-step-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.highlight-step .process-step-number {
+  background: var(--warning);
+}
+
+.process-step-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.process-step-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.process-step-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.process-step-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.process-toggle-arrow {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+  color: var(--text-muted);
+}
+
+.process-toggle-arrow.open {
+  transform: rotate(180deg);
+}
+
+.optimized-process-body {
+  padding: 16px;
+  display: none;
+  border-top: 1px solid var(--border);
+  animation: fadeIn 0.3s ease;
+}
+
+.optimized-process-body.open {
+  display: block;
+}
+
+.doubt-section {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+  border: 1px solid #F59E0B;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.doubt-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #92400E;
+  margin-bottom: 12px;
+}
+
+.doubt-item {
+  background: white;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.doubt-item:last-child {
+  margin-bottom: 0;
+}
+
+.doubt-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #78350F;
+  margin-bottom: 6px;
+}
+
+.doubt-item-content {
+  font-size: 13px;
+  color: #92400E;
+  line-height: 1.6;
+}
+
+.review-section-new {
+  background: #F9FAFB;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.review-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.review-buttons-flex {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.review-note-input {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.review-note-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .modal { width: 95vw; }
+  
+  .detail-layout {
+    flex-direction: column;
+  }
+  
+  .detail-right {
+    width: 100%;
+  }
+  
+  .material-sidebar {
+    position: static;
+  }
+  
+  .material-preview-wrap {
+    width: 160px;
+    height: 120px;
+  }
+}
+
+.page-header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn-lg {
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+  transition: all 0.2s ease;
+}
+
+.btn-lg:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.35);
+}
+
+.btn-sm {
+  padding: 10px 16px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+</style>
+</head>
+<body>
+
+<div id="page-login" class="login-page">
+  <div class="login-box">
+    <h1>政务材料审批</h1>
+    <p>Material Approval System</p>
+    <input type="text" id="login-username" placeholder="请输入用户名" autocomplete="off">
+    <input type="password" id="login-password" placeholder="请输入密码" onkeydown="if(event.key==='Enter')doLogin()">
+    <button onclick="doLogin()">登 录</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<div id="page-admin" class="admin-layout hidden">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <span>🏛️</span>
+      <span>政务审批系统</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="navigate('dashboard')">
+        <span class="icon">📊</span><span>工作台</span>
+      </div>
+      <div class="nav-item" onclick="navigate('orders')">
+        <span class="icon">📋</span><span>工单管理</span>
+      </div>
+      <div class="nav-item" onclick="navigate('rules')">
+        <span class="icon">📐</span><span>审批规则</span>
+      </div>
+      <div class="nav-item" onclick="navigate('users')">
+        <span class="icon">👥</span><span>用户管理</span>
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="name" id="sidebar-user-name"></div>
+      <div class="role" id="sidebar-user-role"></div>
+      <button class="logout-btn" onclick="doLogout()">退出登录</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">工作台</div>
+          <div class="page-subtitle">欢迎回来，<span id="welcome-name"></span></div>
+        </div>
+        <button class="btn btn-primary" onclick="navigate('orders')">创建工单</button>
+      </div>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">📋</div>
+          <div class="stat-info"><div class="num" id="stat-total">-</div><div class="label">工单总数</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">⏳</div>
+          <div class="stat-info"><div class="num" id="stat-processing">-</div><div class="label">审批中</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-info"><div class="num" id="stat-completed">-</div><div class="label">已完成</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon gray">📝</div>
+          <div class="stat-info"><div class="num" id="stat-draft">-</div><div class="label">待提交</div></div>
+        </div>
+      </div>
+
+      <div style="background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div style="font-size:15px;font-weight:600;color:var(--primary);">最近工单</div>
+          <span class="btn btn-sm btn-outline" onclick="navigate('orders')">查看全部</span>
+        </div>
+        <div id="recent-orders" class="order-list"></div>
+      </div>
+    </div>
+
+    <div id="view-orders" class="hidden">
+      <div class="page-header">
+        <div>
+          <div class="page-title">工单管理</div>
+          <div class="page-subtitle">创建和管理材料审批工单</div>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-outline btn-sm" onclick="syncAllProcessingOrders()">
+            <span>🔄</span>
+            <span>同步状态</span>
+          </button>
+          <button class="btn btn-primary btn-lg" onclick="showOrderModal()">
+            <span>➕</span>
+            <span>创建工单</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="order-search" placeholder="搜索工单名称..." onkeydown="if(event.key==='Enter')loadOrders()">
+        <select id="order-filter-status">
+          <option value="">全部状态</option>
+          <option value="draft">待提交</option>
+          <option value="processing">审批中</option>
+          <option value="completed">已完成</option>
+          <option value="rejected">已撤回</option>
+        </select>
+        <button class="btn btn-outline" onclick="loadOrders()">搜索</button>
+      </div>
+
+      <div class="order-batch-bar hidden" id="order-batch-bar">
+        <label class="batch-select-all">
+          <input type="checkbox" id="order-select-all" onchange="toggleSelectAllOrders(this.checked)">
+          全选本页
+        </label>
+        <span id="order-selected-count">已选 0 项</span>
+        <button class="btn btn-sm btn-accent" id="btn-batch-submit" onclick="batchSubmitOrders()" disabled>批量审批</button>
+        <button class="btn btn-sm btn-warning" id="btn-batch-cancel" onclick="batchCancelOrders()" disabled>批量停止</button>
+        <button class="btn btn-sm btn-danger" id="btn-batch-delete" onclick="batchDeleteOrders()" disabled>批量删除</button>
+      </div>
+
+      <div id="orders-list" class="order-list"></div>
+      <div id="orders-pagination" class="pagination"></div>
+    </div>
+
+    <div id="view-order-detail" class="hidden">
+      <div class="back-btn" onclick="navigate('orders')">← 返回工单列表</div>
+      <div class="detail-header">
+        <div>
+          <div class="detail-title" id="detail-title">工单详情</div>
+          <div class="detail-meta" id="detail-meta"></div>
+        </div>
+        <div class="detail-actions" id="detail-actions"></div>
+      </div>
+
+      <div id="approval-status-bar" class="approval-status-bar hidden">
+        <div class="approval-spinner"></div>
+        <div>
+          <div class="approval-status-text" id="approval-status-text">AI 审批中...</div>
+          <div class="approval-status-sub" id="approval-status-sub">正在分析材料，请稍候</div>
+        </div>
+      </div>
+
+      <div id="approval-timeline" class="timeline-wrap hidden">
+        <div class="timeline-title">审批进度</div>
+        <div class="timeline" id="timeline-container"></div>
+      </div>
+
+      <!-- 结论先行卡片 -->
+      <div id="conclusion-card" class="conclusion-card hidden"></div>
+
+      <div class="detail-layout">
+        <!-- 左侧：材料详情 -->
+        <div class="detail-left">
+          <div id="material-cards-optimized" class="material-cards-optimized"></div>
+        </div>
+        
+        <!-- 右侧：快速导航 -->
+        <div class="detail-right">
+          <div class="material-sidebar">
+            <div id="sidebar-nav" class="sidebar-card hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-rules" class="hidden">
+      <div class="page-header">
+        <div>
+          <div class="page-title">审批规则配置</div>
+          <div class="page-subtitle">管理材料鉴别规则和提示词模板</div>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary btn-lg" onclick="showRuleModal()">
+            <span>📋</span>
+            <span>添加规则</span>
+          </button>
+        </div>
+      </div>
+      <div id="rules-list" class="rule-list"></div>
+    </div>
+
+    <div id="view-users" class="hidden">
+      <div class="page-header">
+        <div>
+          <div class="page-title">用户管理</div>
+          <div class="page-subtitle">管理用户账号和权限</div>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary btn-lg" onclick="showUserModal()">
+            <span>👤</span>
+            <span>添加用户</span>
+          </button>
+        </div>
+      </div>
+      <div id="users-list" class="user-table">
+        <table>
+          <thead>
+            <tr>
+              <th>用户名</th>
+              <th>姓名</th>
+              <th>角色</th>
+              <th>状态</th>
+              <th>创建时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-order" class="modal-overlay hidden">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-order-title">创建工单</div>
+      <button class="modal-close" onclick="closeModal('modal-order')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-order-id">
+      <div class="form-group">
+        <label class="form-label">工单名称 <span class="required">*</span></label>
+        <input type="text" class="form-input" id="order-name" placeholder="例如：2024年5月退休预审材料">
+      </div>
+      <div class="form-group">
+        <label class="form-label">业务类型</label>
+        <input type="text" class="form-input" id="order-business-type" placeholder="例如：退休预审">
+      </div>
+      <div class="form-group">
+        <label class="form-label">备注</label>
+        <textarea class="form-input" id="order-remark" placeholder="可选填写备注信息"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">材料列表</label>
+        <div class="material-upload-list" id="material-upload-list"></div>
+        <button class="btn btn-sm btn-outline" onclick="addMaterialItem()">+ 添加材料</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-order')">取消</button>
+      <button class="btn btn-primary" onclick="saveOrder()">保存工单</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-rule" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-rule-title">添加规则</div>
+      <button class="modal-close" onclick="closeModal('modal-rule')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-rule-id">
+      <div class="form-group">
+        <label class="form-label">规则名称 <span class="required">*</span></label>
+        <input type="text" class="form-input" id="rule-name" placeholder="例如：身份证鉴别规则">
+      </div>
+      <div class="form-group">
+        <label class="form-label">规则内容（Prompt 模板） <span class="required">*</span></label>
+        <textarea class="form-input" id="rule-content" rows="4" placeholder="输入鉴别规则提示词..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">适用材料类型</label>
+        <input type="text" class="form-input" id="rule-material-type" placeholder="例如：id_card, social_card">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-rule')">取消</button>
+      <button class="btn btn-primary" onclick="saveRule()">保存规则</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-user" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-user-title">添加用户</div>
+      <button class="modal-close" onclick="closeModal('modal-user')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-user-id">
+      <div class="form-group">
+        <label class="form-label">用户名 <span class="required">*</span></label>
+        <input type="text" class="form-input" id="user-username" placeholder="登录用户名">
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码 <span class="required">*</span></label>
+        <input type="password" class="form-input" id="user-password" placeholder="登录密码">
+      </div>
+      <div class="form-group">
+        <label class="form-label">姓名 <span class="required">*</span></label>
+        <input type="text" class="form-input" id="user-name" placeholder="真实姓名">
+      </div>
+      <div class="form-group">
+        <label class="form-label">角色</label>
+        <select class="form-select" id="user-role">
+          <option value="operator">普通审批员</option>
+          <option value="rule_admin">规则管理员</option>
+          <option value="admin">审批管理员</option>
+          <option value="super_admin">超级管理员</option>
+          <option value="viewer">查看员</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-user')">取消</button>
+      <button class="btn btn-primary" onclick="saveUser()">保存用户</button>
+    </div>
+  </div>
+</div>
+
+<div id="image-viewer" class="image-viewer-overlay hidden" onclick="closeImageViewer()">
+  <button class="image-viewer-nav image-viewer-prev" onclick="event.stopPropagation();prevImage()">‹</button>
+  <img class="image-viewer-img" id="viewer-img" onclick="event.stopPropagation()">
+  <button class="image-viewer-nav image-viewer-next" onclick="event.stopPropagation();nextImage()">›</button>
+  <button class="image-viewer-close" onclick="closeImageViewer()">×</button>
+</div>
+
+<script>
+let currentUser = null;
+let currentView = 'dashboard';
+let ordersPage = 1;
+let currentOrderId = null;
+let allMaterials = [];
+let currentImageIndex = 0;
+let currentStreamEventSource = null;
+
+function $(id) { return document.getElementById(id); }
+function show(id) { $(id).classList.remove('hidden'); }
+function hide(id) { $(id).classList.add('hidden'); }
+
+function api(url, options = {}) {
+  const token = localStorage.getItem('token');
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  
+  return fetch(url, { ...options, headers: { ...headers, ...options.headers } })
+    .then(r => r.json())
+    .then(data => {
+      if (data.code === 401) {
+        alert('登录已过期，请重新登录');
+        location.reload();
+        throw new Error('Unauthorized');
+      }
+      return data;
+    });
+}
+
+function authHeaders(extra = {}) {
+  const token = localStorage.getItem('token');
+  const headers = { ...extra };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  return headers;
+}
+
+async function uploadFile(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await fetch('/api/upload', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: formData
+  });
+  const data = await res.json();
+  if (data.code === 401) {
+    alert('登录已过期，请重新登录');
+    location.reload();
+    throw new Error('Unauthorized');
+  }
+  return data;
+}
+
+function getMaterialPreviewUrl(material, imgIdx) {
+  const previews = material.image_previews || [];
+  if (previews[imgIdx]) return previews[imgIdx];
+  const ref = (material.images || [])[imgIdx];
+  if (!ref) return '';
+  if (ref.startsWith('/api/files/') || ref.startsWith('data:') || ref.startsWith('http')) return ref;
+  if (/^[a-f0-9]{32}$/i.test(ref)) return `/api/files/${ref}`;
+  return ref;
+}
+
+function roleLabel(role) {
+  const map = {
+    super_admin: '超级管理员',
+    admin: '审批管理员',
+    rule_admin: '规则管理员',
+    operator: '普通审批员',
+    viewer: '查看员'
+  };
+  return map[role] || role;
+}
+
+function statusLabel(status) {
+  const map = {
+    draft: '待提交',
+    processing: '审批中',
+    completed: '已完成',
+    rejected: '已撤回'
+  };
+  return map[status] || status;
+}
+
+function statusClass(status) {
+  return `status-${status}`;
+}
+
+function formatTime(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function resultClass(result) {
+  if (result === 'pass') return 'result-pass';
+  if (result === 'fail') return 'result-fail';
+  if (result === 'doubt') return 'result-doubt';
+  return 'result-pending';
+}
+
+function resultLabel(result) {
+  if (result === 'pass') return '通过';
+  if (result === 'fail') return '不通过';
+  if (result === 'doubt') return '存疑';
+  return '待审批';
+}
+
+function closeModal(id) { hide(id); }
+
+function doLogin() {
+  const username = $('login-username').value.trim();
+  const password = $('login-password').value;
+  if (!username || !password) {
+    $('login-error').textContent = '请输入用户名和密码';
+    return;
+  }
+  api('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ username, password })
+  }).then(res => {
+    if (res.code !== 200) {
+      $('login-error').textContent = res.message || '登录失败';
+      return;
+    }
+    localStorage.setItem('token', res.data.token);
+    localStorage.setItem('user', JSON.stringify(res.data.user));
+    currentUser = res.data.user;
+    showAdmin();
+  }).catch(() => {});
+}
+
+function doLogout() {
+  const token = localStorage.getItem('token');
+  api('/api/auth/logout', { method: 'POST' }).finally(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    hide('page-admin');
+    show('page-login');
+  });
+}
+
+function showAdmin() {
+  currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+  $('sidebar-user-name').textContent = currentUser.name || currentUser.username;
+  $('sidebar-user-role').textContent = roleLabel(currentUser.role);
+  $('welcome-name').textContent = currentUser.name || currentUser.username;
+  hide('page-login');
+  show('page-admin');
+  navigate('dashboard');
+}
+
+function navigate(view, params = {}) {
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = { dashboard: 0, orders: 1, rules: 2, users: 3 };
+  if (navMap[view] !== undefined) {
+    document.querySelectorAll('.nav-item')[navMap[view]].classList.add('active');
+  }
+
+  ['view-dashboard','view-orders','view-order-detail','view-rules','view-users'].forEach(hide);
+
+  if (view === 'dashboard') {
+    show('view-dashboard');
+    loadStats();
+    loadRecentOrders();
+  } else if (view === 'orders') {
+    show('view-orders');
+    loadOrders();
+  } else if (view === 'order-detail') {
+    show('view-order-detail');
+    loadOrderDetail(params.orderId);
+  } else if (view === 'rules') {
+    show('view-rules');
+    loadRules();
+  } else if (view === 'users') {
+    show('view-users');
+    loadUsers();
+  }
+}
+
+function loadStats() {
+  api('/api/dashboard/stats').then(res => {
+    if (res.code !== 200) return;
+    const d = res.data;
+    $('stat-total').textContent = d.total;
+    $('stat-processing').textContent = d.processing;
+    $('stat-completed').textContent = d.completed;
+    $('stat-draft').textContent = d.draft;
+  });
+}
+
+function loadRecentOrders() {
+  api('/api/orders?page=1&page_size=5').then(res => {
+    if (res.code !== 200) return;
+    renderOrderList(res.data.list, 'recent-orders', false);
+  });
+}
+
+let selectedOrderIds = new Set();
+let currentOrderList = [];
+
+function updateBatchBar() {
+  const bar = $('order-batch-bar');
+  if (!bar) return;
+  const count = selectedOrderIds.size;
+  
+  $('order-selected-count').textContent = `已选 ${count} 项`;
+  
+  const selectedOrders = currentOrderList.filter(o => selectedOrderIds.has(o.id));
+  const canSubmit = selectedOrders.some(o => o.status === 'draft' || o.status === 'rejected');
+  const canCancel = selectedOrders.some(o => o.status === 'processing');
+  
+  $('btn-batch-submit').disabled = count === 0 || !canSubmit;
+  $('btn-batch-cancel').disabled = count === 0 || !canCancel;
+  $('btn-batch-delete').disabled = count === 0;
+  
+  bar.classList.toggle('hidden', currentOrderList.length === 0);
+
+  const selectAll = $('order-select-all');
+  if (selectAll && currentOrderList.length) {
+    const pageIds = currentOrderList.map(o => o.id);
+    selectAll.checked = pageIds.every(id => selectedOrderIds.has(id));
+    selectAll.indeterminate = !selectAll.checked && pageIds.some(id => selectedOrderIds.has(id));
+  }
+}
+
+function toggleOrderSelection(orderId, checked) {
+  if (checked) selectedOrderIds.add(orderId);
+  else selectedOrderIds.delete(orderId);
+  updateBatchBar();
+}
+
+function toggleSelectAllOrders(checked) {
+  currentOrderList.forEach(o => {
+    if (checked) selectedOrderIds.add(o.id);
+    else selectedOrderIds.delete(o.id);
+  });
+  renderOrderList(currentOrderList, 'orders-list', true);
+}
+
+function getSelectedOrderIds() {
+  return Array.from(selectedOrderIds);
+}
+
+function showBatchResult(title, data) {
+  const ok = data.success_count || 0;
+  const fail = data.failed_count || 0;
+  let msg = `${title}\n成功 ${ok} 个`;
+  if (fail) {
+    msg += `，失败 ${fail} 个`;
+    const details = (data.failed || []).slice(0, 5).map(item => `- ${item.id}: ${item.message}`).join('\n');
+    if (details) msg += `\n\n${details}`;
+    if ((data.failed || []).length > 5) msg += '\n...';
+  }
+  alert(msg);
+}
+
+function batchSubmitOrders() {
+  const ids = getSelectedOrderIds();
+  if (!ids.length) return;
+  if (!confirm(`确定要批量提交 ${ids.length} 个工单进行审批吗？`)) return;
+  api('/api/orders/batch-submit', {
+    method: 'POST',
+    body: JSON.stringify({ order_ids: ids })
+  }).then(res => {
+    if (res.code !== 200) { alert(res.message || '批量审批失败'); return; }
+    showBatchResult('批量审批完成', res.data);
+    selectedOrderIds.clear();
+    loadOrders();
+  });
+}
+
+function batchDeleteOrders() {
+  const ids = getSelectedOrderIds();
+  if (!ids.length) return;
+  if (!confirm(`确定要批量删除 ${ids.length} 个工单吗？`)) return;
+  api('/api/orders/batch-delete', {
+    method: 'POST',
+    body: JSON.stringify({ order_ids: ids })
+  }).then(res => {
+    if (res.code !== 200) { alert(res.message || '批量删除失败'); return; }
+    showBatchResult('批量删除完成', res.data);
+    selectedOrderIds.clear();
+    loadOrders();
+    if (currentView === 'dashboard') loadDashboard();
+  });
+}
+
+function batchCancelOrders() {
+  const ids = getSelectedOrderIds();
+  if (!ids.length) return;
+  if (!confirm(`确定要批量停止 ${ids.length} 个审批任务吗？`)) return;
+  api('/api/orders/batch-cancel', {
+    method: 'POST',
+    body: JSON.stringify({ order_ids: ids })
+  }).then(res => {
+    if (res.code !== 200) { alert(res.message || '批量停止失败'); return; }
+    showBatchResult('批量停止完成', res.data);
+    selectedOrderIds.clear();
+    loadOrders();
+    if (currentView === 'dashboard') loadDashboard();
+  });
+}
+
+function loadOrders() {
+  const keyword = $('order-search')?.value || '';
+  const status = $('order-filter-status')?.value || '';
+  api(`/api/orders?page=${ordersPage}&page_size=10&keyword=${encodeURIComponent(keyword)}&status=${status}`)
+    .then(res => {
+      if (res.code !== 200) return;
+      renderOrderList(res.data.list, 'orders-list', true);
+      renderPagination(res.data.total, res.data.page, res.data.page_size);
+    });
+}
+
+function renderOrderList(list, containerId, showActions) {
+  const container = $(containerId);
+  if (containerId === 'orders-list') {
+    currentOrderList = list || [];
+    updateBatchBar();
+  }
+  if (!list || list.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>暂无工单</p></div>`;
+    if (containerId === 'orders-list') updateBatchBar();
+    return;
+  }
+  container.innerHTML = list.map(o => `
+    <div class="order-card">
+      ${showActions ? `
+        <label class="order-checkbox" onclick="event.stopPropagation()">
+          <input type="checkbox" ${selectedOrderIds.has(o.id) ? 'checked' : ''} onchange="toggleOrderSelection('${o.id}', this.checked)">
+        </label>
+      ` : ''}
+      <div class="order-info">
+        <div class="order-name">${o.name}</div>
+        <div class="order-meta">
+          <span>业务类型：${o.business_type || '-'}</span>
+          <span>创建人：${o.created_by_name || '-'}</span>
+          <span>${formatTime(o.created_at)}</span>
+          <span class="status-tag ${statusClass(o.status)}">${statusLabel(o.status)}</span>
+        </div>
+      </div>
+      <div class="order-actions">
+        <button class="btn btn-sm btn-outline" onclick="viewOrder('${o.id}')">查看详情</button>
+        ${showActions ? `
+          ${o.status === 'draft' || o.status === 'rejected' ? `<button class="btn btn-sm btn-accent" onclick="submitOrder('${o.id}')">提交审批</button>` : ''}
+          ${o.status === 'completed' ? `<button class="btn btn-sm btn-warning" onclick="submitOrder('${o.id}')">重新审批</button>` : ''}
+          ${o.status === 'draft' ? `<button class="btn btn-sm btn-outline" onclick="editOrder('${o.id}')">编辑</button>` : ''}
+          ${o.status === 'processing' ? `<button class="btn btn-sm btn-outline" onclick="refreshOrderStatus('${o.id}')">刷新</button>` : ''}
+          ${o.status === 'processing' ? `<button class="btn btn-sm btn-danger" onclick="cancelOrder('${o.id}')">停止</button>` : ''}
+          ${o.status === 'draft' || o.status === 'rejected' ? `<button class="btn btn-sm btn-danger" onclick="deleteOrder('${o.id}')">删除</button>` : ''}
+        ` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPagination(total, page, pageSize) {
+  const totalPages = Math.ceil(total / pageSize);
+  const container = $('orders-pagination');
+  if (totalPages <= 1) { container.innerHTML = ''; return; }
+  let html = `<button ${page <= 1 ? 'disabled' : ''} onclick="goOrdersPage(${page-1})">上一页</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || (i >= page - 2 && i <= page + 2)) {
+      html += `<button class="${i === page ? 'active' : ''}" onclick="goOrdersPage(${i})">${i}</button>`;
+    } else if (i === page - 3 || i === page + 3) {
+      html += `<button disabled>...</button>`;
+    }
+  }
+  html += `<button ${page >= totalPages ? 'disabled' : ''} onclick="goOrdersPage(${page+1})">下一页</button>`;
+  container.innerHTML = html;
+}
+
+function goOrdersPage(p) {
+  ordersPage = p;
+  selectedOrderIds.clear();
+  loadOrders();
+}
+
+function viewOrder(id) {
+  navigate('order-detail', { orderId: id });
+}
+
+function loadOrderDetail(id) {
+  currentOrderId = id;
+  api(`/api/orders/${id}`).then(res => {
+    if (res.code !== 200) { alert('加载工单失败'); navigate('orders'); return; }
+    const o = res.data;
+    
+    $('detail-title').textContent = o.name;
+    $('detail-meta').innerHTML = `
+      <span>业务类型：${o.business_type || '-'}</span>
+      <span>创建人：${o.created_by_name || '-'}</span>
+      <span>${formatTime(o.created_at)}</span>
+      <span class="status-tag ${statusClass(o.status)}">${statusLabel(o.status)}</span>
+    `;
+
+    let actionsHtml = `<button class="btn btn-outline" onclick="navigate('orders')">返回</button>`;
+    if (o.status === 'draft' || o.status === 'rejected') {
+      actionsHtml += `<button class="btn btn-accent" onclick="submitOrder('${o.id}')">提交审批</button>`;
+    }
+    if (o.status === 'completed') {
+      actionsHtml += `<button class="btn btn-warning" onclick="submitOrder('${o.id}')">重新审批</button>`;
+    }
+    if (o.status === 'draft') {
+      actionsHtml += `<button class="btn btn-outline" onclick="editOrder('${o.id}')">编辑</button>`;
+    }
+    if (o.status === 'processing') {
+      actionsHtml += `<button class="btn btn-outline" onclick="refreshOrderStatus('${o.id}')">刷新状态</button>`;
+      actionsHtml += `<button class="btn btn-danger btn-sm" onclick="cancelOrder('${o.id}')">停止审批</button>`;
+    }
+    if (o.status !== 'processing') {
+      actionsHtml += `<button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">删除</button>`;
+    }
+    $('detail-actions').innerHTML = actionsHtml;
+
+    allMaterials = [];
+    (o.materials || []).forEach(m => {
+      (m.images || []).forEach((img, imgIdx) => {
+        allMaterials.push({
+          materialId: m.material_id,
+          materialName: m.material_name,
+          url: getMaterialPreviewUrl(m, imgIdx)
+        });
+      });
+    });
+    window._currentOrderMaterials = o.materials || [];
+
+    if (o.status === 'processing') {
+      show('approval-status-bar');
+      hide('conclusion-card');
+      hide('sidebar-nav');
+      hide('approval-timeline');
+      startSSEStream(id);
+    } else {
+      hide('approval-status-bar');
+    }
+
+    renderMaterialCardsOptimized(o.materials || [], o.result, o.status);
+  });
+}
+
+function renderMaterialCardsOptimized(materials, result, orderStatus) {
+  const container = $('material-cards-optimized');
+  const sidebarNav = $('sidebar-nav');
+  const conclusionCard = $('conclusion-card');
+  
+  if (!materials.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📄</div><p>暂无材料</p></div>`;
+    hide('sidebar-nav');
+    hide('conclusion-card');
+    return;
+  }
+
+  if (orderStatus === 'completed' && result) {
+    show('sidebar-nav');
+    show('conclusion-card');
+    
+    const detail = result.material_auth_detail || [];
+    
+    const passCount = detail.filter(d => d.identify_result === 'pass').length;
+    const failCount = detail.filter(d => d.identify_result === 'fail').length;
+    const doubtCount = detail.filter(d => d.identify_result === 'doubt').length;
+    const overallResult = doubtCount > 0 ? 'doubt' : (failCount > 0 ? 'fail' : 'pass');
+    
+    conclusionCard.innerHTML = `
+      <div class="conclusion-header">
+        <div class="conclusion-icon ${overallResult}">${overallResult === 'pass' ? '✅' : overallResult === 'fail' ? '❌' : '⚠️'}</div>
+        <div class="conclusion-main">
+          <div class="conclusion-title">${overallResult === 'pass' ? '审批通过' : overallResult === 'fail' ? '审批不通过' : '需要人工复核'}</div>
+          <div class="conclusion-subtitle">${detail.length} 份材料已完成鉴别</div>
+        </div>
+      </div>
+      <div class="conclusion-stats">
+        <div class="conclusion-stat">
+          <div class="stat-value pass">${passCount}</div>
+          <div class="stat-label">通过</div>
+        </div>
+        <div class="conclusion-stat">
+          <div class="stat-value fail">${failCount}</div>
+          <div class="stat-label">不通过</div>
+        </div>
+        <div class="conclusion-stat">
+          <div class="stat-value doubt">${doubtCount}</div>
+          <div class="stat-label">需复核</div>
+        </div>
+      </div>
+    `;
+    
+    sidebarNav.innerHTML = `
+      <div class="sidebar-title">材料列表</div>
+      <div class="sidebar-material-list">
+        ${detail.map((d, idx) => {
+          const material = materials.find(m => m.material_id === d.material_id);
+          const className = d.identify_result || 'pending';
+          const icon = d.identify_result === 'pass' ? '✅' : 
+                      d.identify_result === 'fail' ? '❌' : 
+                      d.identify_result === 'doubt' ? '⚠️' : '⏳';
+          return `
+            <div class="sidebar-material-item ${className}" id="sidebar-item-${idx}" onclick="scrollToMaterialOptimized(${idx})">
+              <div class="sidebar-material-icon ${className}">${icon}</div>
+              <div class="sidebar-material-name">${material?.material_name || d.material_id}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else {
+    hide('sidebar-nav');
+    hide('conclusion-card');
+    
+    container.innerHTML = materials.map((m, idx) => renderSimpleMaterialCard(m, idx, null, orderStatus)).join('');
+    return;
+  }
+
+  container.innerHTML = materials.map((m, idx) => {
+    const materialResult = result?.material_auth_detail?.find(r => r.material_id === m.material_id);
+    return renderMaterialCardOptimized(m, idx, materialResult, orderStatus);
+  }).join('');
+}
+
+function renderSimpleMaterialCard(m, idx, materialResult, orderStatus) {
+  const firstImg = m.images && m.images.length ? getMaterialPreviewUrl(m, 0) : null;
+  return `
+    <div class="material-detail-card" id="material-${idx}">
+      <div class="material-detail-header">
+        <div class="material-preview-wrap" onclick="openImageViewer(${idx})">
+          ${firstImg ? `<img src="${firstImg}" alt="${m.material_name}">` : 
+          '<div class="material-preview-empty">暂无图片</div>'}
+          ${m.images && m.images.length > 1 ? `<div class="img-zoom-hint">${m.images.length} 张图片</div>` : ''}
+        </div>
+        <div class="material-detail-info">
+          <div class="material-detail-name">${m.material_name}</div>
+          <div class="material-detail-result">
+            <span class="material-detail-tag pending">待审批</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderMaterialCardOptimized(m, idx, materialResult, orderStatus) {
+  const res = materialResult?.identify_result || null;
+  const conf = materialResult?.confidence_degree ? (materialResult.confidence_degree * 100).toFixed(0) + '%' : null;
+  const summary = materialResult?.analysis_summary || '';
+  const processList = materialResult?.process_list || [];
+  const doubtPoints = materialResult?.doubt_points || [];
+  const hasDoubt = res === 'doubt';
+  const firstImg = m.images && m.images.length ? getMaterialPreviewUrl(m, 0) : null;
+
+  return `
+    <div class="material-detail-card ${hasDoubt ? 'doubt' : ''}" id="material-${idx}">
+      <div class="material-detail-header">
+        <div class="material-preview-wrap" onclick="openImageViewer(${idx})">
+          ${firstImg ? `<img src="${firstImg}" alt="${m.material_name}">` : 
+          '<div class="material-preview-empty">暂无图片</div>'}
+          ${m.images && m.images.length > 1 ? `<div class="img-zoom-hint">${m.images.length} 张图片</div>` : ''}
+        </div>
+        <div class="material-detail-info">
+          <div class="material-detail-name">${m.material_name}</div>
+          <div class="material-detail-result">
+            <span class="material-detail-tag ${res || 'pending'}">${resultLabel(res) || '待审批'}</span>
+            ${conf ? `<span class="material-detail-confidence">置信度 ${conf}</span>` : ''}
+          </div>
+          ${summary ? `<div class="material-detail-summary">${summary}</div>` : ''}
+        </div>
+      </div>
+      
+      <div class="material-detail-body">
+        ${hasDoubt && doubtPoints.length > 0 ? `
+          <div class="doubt-section">
+            <div class="doubt-section-title">⚠️ 疑点提示</div>
+            ${doubtPoints.map(dp => `
+              <div class="doubt-item">
+                <div class="doubt-item-title">${dp.title || '疑点'}</div>
+                <div class="doubt-item-content">${dp.content}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        
+        ${processList.length > 0 ? `
+          <div class="process-section-title">🔍 AI 鉴别过程</div>
+          <div class="optimized-process-list">
+            ${processList.map((p, pIdx) => {
+              const isDoubtStep = p.is_doubt || hasDoubt && pIdx === processList.length - 1;
+              const stepIcon = isDoubtStep ? '⚠️' : '✓';
+              return `
+                <div class="optimized-process-item ${isDoubtStep ? 'highlight-step' : ''}">
+                  <div class="optimized-process-header" onclick="toggleOptimizedProcess(this)">
+                    <div class="process-step-number">${pIdx + 1}</div>
+                    <div class="process-step-content">
+                      <div class="process-step-title">${p.step_name || `步骤 ${pIdx + 1}`}</div>
+                      <div class="process-step-subtitle">${p.content ? p.content.substring(0, 50) + '...' : '点击查看详情'}</div>
+                    </div>
+                    <div class="process-step-icon">${stepIcon}</div>
+                    <div class="process-toggle-arrow ${isDoubtStep ? 'open' : ''}">▼</div>
+                  </div>
+                  <div class="optimized-process-body ${isDoubtStep ? 'open' : ''}">
+                    ${p.prompt ? `<div class="process-block"><div class="process-label">规则 Prompt</div><div class="process-content">${p.prompt}</div></div>` : ''}
+                    ${p.think ? `<div class="process-block"><div class="process-label">AI 推理</div><div class="process-content">${p.think}</div></div>` : ''}
+                    ${p.content ? `<div class="process-block"><div class="process-label">结论</div><div class="process-content">${p.content}</div></div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+        
+        ${orderStatus === 'completed' && hasDoubt ? `
+          <div class="review-section-new">
+            <div class="review-section-title">📋 人工复核</div>
+            <div class="review-buttons-flex">
+              <button class="btn btn-success" onclick="manualReviewOptimized('${m.material_id}', 'pass')">确认通过</button>
+              <button class="btn btn-danger" onclick="manualReviewOptimized('${m.material_id}', 'fail')">判定不通过</button>
+            </div>
+            <textarea class="review-note-input" id="review-note-${m.material_id}" placeholder="添加复核备注（可选）..."></textarea>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function scrollToMaterialOptimized(idx) {
+  const el = $(`material-${idx}`);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.querySelectorAll('.sidebar-material-item').forEach((item, i) => {
+    item.classList.toggle('active', i === idx);
+  });
+}
+
+function toggleOptimizedProcess(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.process-toggle-arrow');
+  if (body.classList.contains('open')) {
+    body.classList.remove('open');
+    arrow.classList.remove('open');
+  } else {
+    body.classList.add('open');
+    arrow.classList.add('open');
+  }
+}
+
+function manualReviewOptimized(materialId, decision) {
+  const note = $(`review-note-${materialId}`)?.value || '';
+  const msg = decision === 'pass' ? '确认通过该材料？' : '确认判定该材料不通过？';
+  if (!confirm(msg)) return;
+  
+  alert(`已记录复核结果：${decision === 'pass' ? '通过' : '不通过'}${note ? '，备注：' + note : ''}`);
+}
+
+function toggleProcess(el) {
+  const list = el.nextElementSibling;
+  const arrow = el.querySelector('.arrow');
+  if (list.classList.contains('open')) {
+    list.classList.remove('open');
+    arrow.textContent = '▼';
+  } else {
+    list.classList.add('open');
+    arrow.textContent = '▲';
+  }
+}
+
+function toggleProcessItem(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function doSaveOrdersLocally(orderId, result) {
+  api(`/api/orders/${orderId}/complete`, {
+    method: 'PUT',
+    body: JSON.stringify({ result: normalizeApprovalResult(result) })
+  });
+}
+
+function normalizeApprovalResult(resultData) {
+  let parsed = typeof resultData === 'string' ? JSON.parse(resultData) : (resultData || {});
+  if (parsed.data && parsed.data.material_auth_detail) {
+    return parsed.data;
+  }
+  return parsed;
+}
+
+function syncOrderStatus(orderId) {
+  return api(`/api/orders/${orderId}/sync-status`, { method: 'POST' })
+    .then(res => (res.code === 200 ? res : api(`/api/orders/${orderId}`)));
+}
+
+function refreshOrderStatus(orderId) {
+  if (currentStreamEventSource) {
+    currentStreamEventSource.close();
+    currentStreamEventSource = null;
+  }
+  syncOrderStatus(orderId).then(res => {
+    if (res.code !== 200) {
+      alert(res.message || '刷新状态失败');
+      return;
+    }
+    loadOrderDetail(orderId);
+  });
+}
+
+function cancelOrder(id) {
+  if (!confirm('确定要停止此工单的审批吗？停止后可重新提交。')) return;
+  if (currentStreamEventSource) {
+    currentStreamEventSource.close();
+    currentStreamEventSource = null;
+  }
+  api(`/api/orders/${id}/cancel`, { method: 'POST' }).then(res => {
+    if (res.code !== 200) { alert(res.message || '停止失败'); return; }
+    if (currentOrderId === id) {
+      loadOrderDetail(id);
+    } else {
+      loadOrders();
+    }
+  });
+}
+
+function syncAllProcessingOrders() {
+  api('/api/orders/sync-processing', { method: 'POST' }).then(res => {
+    if (res.code !== 200) { alert(res.message || '同步失败'); return; }
+    const count = res.data?.count || 0;
+    alert(count ? `已更新 ${count} 个卡住的工单` : '没有需要更新的工单');
+    loadOrders();
+    if (currentView === 'dashboard') loadDashboard();
+  });
+}
+
+function startSSEStream(orderId) {
+  if (currentStreamEventSource) {
+    currentStreamEventSource.close();
+    currentStreamEventSource = null;
+  }
+
+  const token = localStorage.getItem('token');
+  const es = new EventSource(`/api/orders/${orderId}/stream?token=${encodeURIComponent(token)}`);
+  currentStreamEventSource = es;
+
+  let processingDone = false;
+  const timelineSteps = [
+    { label: '提交审批', status: 'done', time: formatTime(new Date().toISOString()) },
+    { label: 'AI 分析中', status: 'active', time: '' },
+    { label: '鉴别完成', status: 'pending', time: '' }
+  ];
+
+  function buildTimeline(steps) {
+    $('approval-timeline').classList.remove('hidden');
+    $('timeline-container').innerHTML = steps.map((s, i) => `
+      <div class="timeline-item">
+        <div class="timeline-dot ${s.status}"></div>
+        <div class="timeline-content">
+          <div class="timeline-step-title">${s.label}</div>
+          ${s.time ? `<div class="timeline-step-time">${s.time}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  buildTimeline(timelineSteps);
+
+  function markDone() {
+    if (processingDone) return;
+    processingDone = true;
+    timelineSteps[1].status = 'done';
+    timelineSteps[1].time = formatTime(new Date().toISOString());
+    timelineSteps[2].status = 'done';
+    timelineSteps[2].time = formatTime(new Date().toISOString());
+    buildTimeline(timelineSteps);
+  }
+
+  es.onmessage = function(e) {
+    try {
+      let msg = JSON.parse(e.data);
+      const eventType = msg.event || '';
+
+      if (eventType === 'error') {
+        syncOrderStatus(orderId).then(res => {
+          if (res.code === 200 && res.data?.status !== 'processing') {
+            markDone();
+            loadOrderDetail(orderId);
+          }
+        });
+        return;
+      }
+
+      if (eventType === 'run.error') {
+        markDone();
+        alert(typeof msg.data === 'string' ? msg.data : (msg.data?.error || '审批过程出错'));
+        es.close();
+        currentStreamEventSource = null;
+        loadOrderDetail(orderId);
+        return;
+      }
+
+      if (eventType === 'run.completed') {
+        markDone();
+        handleFinalResult(orderId, msg.output);
+        es.close();
+        currentStreamEventSource = null;
+        return;
+      }
+
+      if (eventType === 'run.process_list' || eventType === 'run.material_auth_detail') {
+        $('approval-status-sub').textContent = '正在鉴别材料，请稍候...';
+      }
+    } catch (err) {}
+  };
+
+  es.onerror = function() {
+    es.close();
+    currentStreamEventSource = null;
+    if (processingDone) return;
+    syncOrderStatus(orderId).then(res => {
+      if (res.code === 200 && res.data?.status !== 'processing') {
+        markDone();
+        loadOrderDetail(orderId);
+      } else {
+        setTimeout(() => loadOrderDetail(orderId), 2000);
+      }
+    }).catch(() => {
+      setTimeout(() => loadOrderDetail(orderId), 2000);
+    });
+  };
+}
+
+function handleFinalResult(orderId, resultData) {
+  doSaveOrdersLocally(orderId, resultData);
+  setTimeout(() => loadOrderDetail(orderId), 500);
+}
+
+function openImageViewer(materialIndex) {
+  let imgIdx = 0;
+  const order = window._currentOrderMaterials || [];
+  for (let i = 0; i < materialIndex && i < order.length; i++) {
+    imgIdx += (order[i].images || []).length;
+  }
+  currentImageIndex = imgIdx;
+  showImage(currentImageIndex);
+  show('image-viewer');
+}
+
+function showImage(idx) {
+  if (idx < 0 || idx >= allMaterials.length) return;
+  $('viewer-img').src = allMaterials[idx].url;
+  currentImageIndex = idx;
+}
+
+function prevImage() { showImage(currentImageIndex - 1); }
+function nextImage() { showImage(currentImageIndex + 1); }
+function closeImageViewer() { hide('image-viewer'); }
+
+function showOrderModal(orderId) {
+  if (orderId) {
+    $('modal-order-title').textContent = '编辑工单';
+    api(`/api/orders/${orderId}`).then(res => {
+      if (res.code !== 200) return;
+      const o = res.data;
+      $('edit-order-id').value = o.id;
+      $('order-name').value = o.name;
+      $('order-business-type').value = o.business_type;
+      $('order-remark').value = o.remark;
+      const mats = (o.materials || []).map(m => ({
+        ...m,
+        images: (m.images || []).map((path, imgIdx) => ({
+          tempId: path,
+          url: getMaterialPreviewUrl(m, imgIdx),
+          path,
+          fileId: (m.image_previews || [])[imgIdx]?.startsWith('/api/files/')
+            ? (m.image_previews[imgIdx].split('/api/files/')[1] || null)
+            : null,
+          status: 'success'
+        }))
+      }));
+      renderMaterialUploadList(mats);
+    });
+  } else {
+    $('modal-order-title').textContent = '创建工单';
+    $('edit-order-id').value = '';
+    $('order-name').value = '';
+    $('order-business-type').value = '';
+    $('order-remark').value = '';
+    renderMaterialUploadList([]);
+  }
+  show('modal-order');
+}
+
+function editOrder(id) { showOrderModal(id); }
+
+function renderMaterialUploadList(materials) {
+  window._editMaterials = materials.map(m => ({...m}));
+  
+  const container = $('material-upload-list');
+  if (!window._editMaterials.length) {
+    container.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:8px 0;">请添加材料</div>';
+    return;
+  }
+
+  container.innerHTML = window._editMaterials.map((m, idx) => `
+    <div class="material-upload-item" data-idx="${idx}">
+      <div class="material-upload-header">
+        <input type="text" class="form-input" placeholder="材料名称" value="${m.material_name || ''}" onchange="updateEditMaterial(${idx}, 'material_name', this.value)">
+        <select class="form-select" style="width:150px" onchange="updateEditMaterial(${idx}, 'material_type', this.value)">
+          <option value="">请选择类型</option>
+          <option value="id_card" ${m.material_type === 'id_card' ? 'selected' : ''}>身份证</option>
+          <option value="social_card" ${m.material_type === 'social_card' ? 'selected' : ''}>社保卡</option>
+          <option value="bank_card" ${m.material_type === 'bank_card' ? 'selected' : ''}>银行卡</option>
+          <option value="other" ${m.material_type === 'other' ? 'selected' : ''}>其他</option>
+        </select>
+        <button class="btn btn-sm btn-danger" onclick="removeMaterialItem(${idx})">删除</button>
+      </div>
+      <div class="material-images-grid">
+        ${(m.images || []).map((img, imgIdx) => {
+          const isUploading = img?.status === 'uploading';
+          const imgSrc = img?.url || '';
+          return `
+          <div class="img-thumb-wrap ${isUploading ? 'img-uploading' : ''}">
+            ${isUploading
+              ? '<div class="img-spinner"></div>'
+              : `<img src="${imgSrc}" alt="图片${imgIdx+1}" onerror="this.style.display='none'">`}
+            ${!isUploading ? `<button class="img-thumb-remove" onclick="removeEditImage(${idx}, ${imgIdx})">×</button>` : ''}
+          </div>`;
+        }).join('')}
+        <div class="img-add-btn" onclick="addEditImage(${idx})">+<span>添加</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addMaterialItem() {
+  if (!window._editMaterials) window._editMaterials = [];
+  window._editMaterials.push({
+    material_id: `mat_${Date.now()}`,
+    material_name: '',
+    material_type: '',
+    images: [],
+    verification_rules: ''
+  });
+  renderMaterialUploadList(window._editMaterials);
+}
+
+function removeMaterialItem(idx) {
+  window._editMaterials.splice(idx, 1);
+  renderMaterialUploadList(window._editMaterials);
+}
+
+function updateEditMaterial(idx, field, value) {
+  if (window._editMaterials[idx]) {
+    window._editMaterials[idx][field] = value;
+  }
+}
+
+function addEditImage(matIdx) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.multiple = true;
+  input.style.display = 'none';
+  document.body.appendChild(input);
+
+  input.onchange = async function() {
+    const files = Array.from(input.files);
+    if (!files.length) {
+      document.body.removeChild(input);
+      return;
+    }
+    if (!window._editMaterials[matIdx].images) window._editMaterials[matIdx].images = [];
+
+    const uploadTasks = files.map((file, index) => {
+      const tempId = `__uploading_${Date.now()}_${index}`;
+      const previewUrl = URL.createObjectURL(file);
+      window._editMaterials[matIdx].images.push({ 
+        tempId, url: previewUrl, status: 'uploading' 
+      });
+      return { file, tempId };
+    });
+
+    renderMaterialUploadList(window._editMaterials);
+
+    for (const { file, tempId } of uploadTasks) {
+      try {
+        const json = await uploadFile(file);
+        const imgItem = window._editMaterials[matIdx].images.find(item => item.tempId === tempId);
+        
+        if (imgItem && json.code === 200) {
+          URL.revokeObjectURL(imgItem.url);
+          imgItem.fileId = json.data.file_id;
+          imgItem.url = json.data.url;
+          imgItem.path = json.data.path;
+          imgItem.status = 'success';
+        } else if (imgItem) {
+          imgItem.status = 'error';
+          alert(json.message || '图片上传失败');
+        }
+      } catch (e) {
+        const imgItem = window._editMaterials[matIdx].images.find(item => item.tempId === tempId);
+        if (imgItem) imgItem.status = 'error';
+      }
+      renderMaterialUploadList(window._editMaterials);
+    }
+    document.body.removeChild(input);
+  };
+  input.click();
+}
+
+function removeEditImage(matIdx, imgIdx) {
+  const imgItem = window._editMaterials[matIdx].images[imgIdx];
+  if (imgItem?.fileId) {
+    fetch(`/api/files/${imgItem.fileId}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    }).catch(() => {});
+  } else if (imgItem?.url && imgItem.url.startsWith('/api/files/')) {
+    const fileId = imgItem.url.split('/api/files/')[1];
+    fetch(`/api/files/${fileId}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    }).catch(() => {});
+  }
+  if (imgItem?.url && imgItem.url.startsWith('blob:')) {
+    URL.revokeObjectURL(imgItem.url);
+  }
+  window._editMaterials[matIdx].images.splice(imgIdx, 1);
+  renderMaterialUploadList(window._editMaterials);
+}
+
+function saveOrder() {
+  const id = $('edit-order-id').value;
+  const name = $('order-name').value.trim();
+  const business_type = $('order-business-type').value.trim();
+  const remark = $('order-remark').value.trim();
+  const materials = (window._editMaterials || []).map(m => ({
+    material_id: m.material_id || `mat_${Date.now()}`,
+    material_name: m.material_name,
+    material_type: m.material_type,
+    images: (m.images || [])
+      .filter(img => img?.status === 'success' && (img.path || img.url))
+      .map(img => img.path || img.url),
+    verification_rules: ''
+  })).filter(m => m.material_name);
+
+  if (!name) { alert('请填写工单名称'); return; }
+  if (!materials.length) { alert('请至少添加一个材料'); return; }
+  if (materials.some(m => m.images.some(img => !img))) {
+    alert('仍有图片正在上传，请稍候再保存');
+    return;
+  }
+
+  const payload = { name, business_type, remark, materials };
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `/api/orders/${id}` : '/api/orders';
+
+  api(url, { method, body: JSON.stringify(payload) }).then(res => {
+    if (res.code !== 200) { alert(res.message || '保存失败'); return; }
+    closeModal('modal-order');
+    navigate('orders');
+  });
+}
+
+function submitOrder(id) {
+  if (!confirm('确定要提交此工单进行审批吗？')) return;
+  api(`/api/orders/${id}/submit`, { method: 'POST' }).then(res => {
+    if (res.code !== 200) { alert(res.message || '提交失败'); return; }
+    navigate('order-detail', { orderId: id });
+  });
+}
+
+function deleteOrder(id) {
+  if (!confirm('确定要删除此工单吗？')) return;
+  api(`/api/orders/${id}`, { method: 'DELETE' }).then(res => {
+    if (res.code !== 200) { alert(res.message || '删除失败'); return; }
+    navigate('orders');
+  });
+}
+
+function loadRules() {
+  api('/api/rules').then(res => {
+    if (res.code !== 200) return;
+    renderRules(res.data);
+  });
+}
+
+function renderRules(rules) {
+  const container = $('rules-list');
+  if (!rules.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📐</div><p>暂无规则，请添加</p><button class="btn btn-primary" onclick="showRuleModal()">添加规则</button></div>`;
+    return;
+  }
+  container.innerHTML = rules.map(r => `
+    <div class="rule-card">
+      <div class="rule-info">
+        <div class="rule-name">${r.name}</div>
+        <div class="rule-content">${r.content}</div>
+        ${r.material_type ? `<span class="rule-type">${r.material_type}</span>` : ''}
+      </div>
+      <div class="rule-actions">
+        <div class="rule-enabled ${r.enabled ? 'active' : ''}" onclick="toggleRule('${r.id}', ${!r.enabled})"></div>
+        <button class="btn btn-sm btn-outline" onclick="editRule('${r.id}')">编辑</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteRule('${r.id}')">删除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showRuleModal(id) {
+  if (id) {
+    api('/api/rules').then(res => {
+      const r = res.data.find(x => x.id === id);
+      if (!r) return;
+      $('edit-rule-id').value = r.id;
+      $('rule-name').value = r.name;
+      $('rule-content').value = r.content;
+      $('rule-material-type').value = r.material_type || '';
+      $('modal-rule-title').textContent = '编辑规则';
+      show('modal-rule');
+    });
+  } else {
+    $('edit-rule-id').value = '';
+    $('rule-name').value = '';
+    $('rule-content').value = '';
+    $('rule-material-type').value = '';
+    $('modal-rule-title').textContent = '添加规则';
+    show('modal-rule');
+  }
+}
+
+function editRule(id) { showRuleModal(id); }
+
+function saveRule() {
+  const id = $('edit-rule-id').value;
+  const name = $('rule-name').value.trim();
+  const content = $('rule-content').value.trim();
+  const material_type = $('rule-material-type').value.trim();
+  if (!name || !content) { alert('请填写规则名称和内容'); return; }
+
+  const payload = { name, content, material_type, enabled: true };
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `/api/rules/${id}` : '/api/rules';
+
+  api(url, { method, body: JSON.stringify(payload) }).then(res => {
+    if (res.code !== 200) { alert(res.message || '保存失败'); return; }
+    closeModal('modal-rule');
+    loadRules();
+  });
+}
+
+function toggleRule(id, enabled) {
+  api(`/api/rules/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ enabled })
+  }).then(res => {
+    if (res.code === 200) loadRules();
+  });
+}
+
+function deleteRule(id) {
+  if (!confirm('确定要删除此规则吗？')) return;
+  api(`/api/rules/${id}`, { method: 'DELETE' }).then(res => {
+    if (res.code === 200) loadRules();
+  });
+}
+
+function loadUsers() {
+  api('/api/users').then(res => {
+    if (res.code !== 200) return;
+    renderUsers(res.data);
+  });
+}
+
+function renderUsers(users) {
+  const tbody = $('users-tbody');
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td>${u.username}</td>
+      <td>${u.name}</td>
+      <td><span class="role-badge role-${u.role}">${roleLabel(u.role)}</span></td>
+      <td><span class="status-tag ${u.status === 'active' ? 'status-completed' : 'status-rejected'}">${u.status === 'active' ? '启用' : '禁用'}</span></td>
+      <td>${formatTime(u.created_at)}</td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="editUser('${u.id}')">编辑</button>
+        ${u.id !== currentUser?.id ? `<button class="btn btn-sm btn-danger" onclick="deleteUser('${u.id}')">删除</button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function showUserModal(id) {
+  if (id) {
+    api('/api/users').then(res => {
+      const u = res.data.find(x => x.id === id);
+      if (!u) return;
+      $('edit-user-id').value = u.id;
+      $('user-username').value = u.username;
+      $('user-password').value = '';
+      $('user-name').value = u.name;
+      $('user-role').value = u.role;
+      $('modal-user-title').textContent = '编辑用户';
+      show('modal-user');
+    });
+  } else {
+    $('edit-user-id').value = '';
+    $('user-username').value = '';
+    $('user-password').value = '';
+    $('user-name').value = '';
+    $('user-role').value = 'operator';
+    $('modal-user-title').textContent = '添加用户';
+    show('modal-user');
+  }
+}
+
+function editUser(id) { showUserModal(id); }
+
+function saveUser() {
+  const id = $('edit-user-id').value;
+  const username = $('user-username').value.trim();
+  const password = $('user-password').value;
+  const name = $('user-name').value.trim();
+  const role = $('user-role').value;
+  if (!username || !name) { alert('请填写用户名和姓名'); return; }
+  if (!id && !password) { alert('请填写密码'); return; }
+
+  const payload = { username, name, role, status: 'active' };
+  if (password) payload.password = password;
+  
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `/api/users/${id}` : '/api/users';
+
+  api(url, { method, body: JSON.stringify(payload) }).then(res => {
+    if (res.code !== 200) { alert(res.message || '保存失败'); return; }
+    closeModal('modal-user');
+    loadUsers();
+  });
+}
+
+function deleteUser(id) {
+  if (!confirm('确定要删除此用户吗？')) return;
+  api(`/api/users/${id}`, { method: 'DELETE' }).then(res => {
+    if (res.code !== 200) alert(res.message || '删除失败');
+    else loadUsers();
+  });
+}
+
+window._editMaterials = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+  const token = localStorage.getItem('token');
+  if (token) {
+    api('/api/auth/me').then(res => {
+      if (res.code === 200) {
+        currentUser = res.data;
+        localStorage.setItem('user', JSON.stringify(currentUser));
+        showAdmin();
+      } else {
+        show('page-login');
+      }
+    }).catch(() => show('page-login'));
+  } else {
+    show('page-login');
+  }
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+    closeImageViewer();
+  }
+  if ($('image-viewer') && !$('image-viewer').classList.contains('hidden')) {
+    if (e.key === 'ArrowLeft') prevImage();
+    if (e.key === 'ArrowRight') nextImage();
+  }
+});
+</script>
+</body>
+</html>
